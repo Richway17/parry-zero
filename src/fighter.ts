@@ -1,7 +1,11 @@
 import * as THREE from 'three';
 
 export type Dir = 'H' | 'L' | 'R';
-export interface Style { armor: number; suit: number; trim: number; accent: number; head: 'helmet' | 'kasa' | 'hood' | 'horns' | 'mirror' | 'crown'; bulk: number; scarf: number; metal?: number; weapon?: 'katana' | 'long' | 'dual' | 'odachi' | 'rapier' | 'twin'; h?: number; w?: number; hover?: number; extra?: 'ribbons' | 'cloak' | 'vents' | 'halo' }
+export interface Style { armor: number; suit: number; trim: number; accent: number; head: 'helmet' | 'kasa' | 'hood' | 'horns' | 'mirror' | 'crown'; bulk: number; scarf: number; metal?: number; weapon?: 'katana' | 'long' | 'dual' | 'odachi' | 'rapier' | 'twin'; h?: number; w?: number; hover?: number; extra?: 'ribbons' | 'cloak' | 'vents' | 'halo'; trail?: number }
+export const RIM = { value: new THREE.Color(0xffb45a) };
+export const RIMI = { value: 1.0 };
+export function rimify(m: THREE.MeshStandardMaterial) { m.onBeforeCompile = sh => { sh.uniforms.uRim = RIM; sh.uniforms.uRimI = RIMI;
+  sh.fragmentShader = 'uniform vec3 uRim; uniform float uRimI;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n float rimF = pow(1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0), 3.2); totalEmissiveRadiance += uRim * rimF * 1.05 * uRimI;'); }; m.customProgramCacheKey = () => 'rim'; return m; }
 export interface Pose { hand: THREE.Vector3; dir: THREE.Vector3; crouch: number; lean: number; twist: number; }
 export const mkPose = (hx: number, hy: number, hz: number, dx: number, dy: number, dz: number, crouch = 0, lean = 0, twist = 0): Pose =>
   ({ hand: new THREE.Vector3(hx, hy, hz), dir: new THREE.Vector3(dx, dy, dz).normalize(), crouch, lean, twist });
@@ -28,10 +32,10 @@ export class Fighter {
   P: Pose = mkPose(0, 1.1, 0.36, 0, 0.8, 0.6); T: Pose = mkPose(0, 1.1, 0.36, 0, 0.8, 0.6); rate = 14;
   mats: THREE.Material[] = []; accentMat: THREE.MeshStandardMaterial | null = null; edgeMat: THREE.MeshBasicMaterial; visorMat: THREE.MeshBasicMaterial;
   mirror: number; bulk: number; ghost: boolean; breath = Math.random() * 6;
-  tip = new THREE.Vector3(); base = new THREE.Vector3(); tipL = new THREE.Vector3(0, 1.06, 0.07); baseL = new THREE.Vector3(0, 0.12, 0); weapon: string; sword2: THREE.Group | null = null; halo: THREE.Group | null = null; haloMat: THREE.MeshBasicMaterial | null = null; haloBoost = 0; hover = 0; scarf: Scarf[] = []; trail: Trail | null = null; style: Style;
+  tip = new THREE.Vector3(); base = new THREE.Vector3(); tipL = new THREE.Vector3(0, 1.06, 0.07); baseL = new THREE.Vector3(0, 0.12, 0); weapon: string; sword2: THREE.Group | null = null; halo: THREE.Group | null = null; haloMat: THREE.MeshBasicMaterial | null = null; haloBoost = 0; hover = 0; hoverRing: THREE.Mesh | null = null; scarf: Scarf[] = []; trail: Trail | null = null; style: Style;
   constructor(scene: THREE.Scene, style: Style, mirror: number, ghostMat?: THREE.Material) {
     this.style = style; this.weapon = style.weapon || 'katana'; this.hover = style.hover || 0; this.mirror = mirror; this.bulk = style.bulk; this.ghost = !!ghostMat; const b = style.bulk;
-    const std = (c: number, r: number, m: number, e = 0, ei = 0) => { const mm = ghostMat || new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, emissive: e, emissiveIntensity: ei }); if (!ghostMat) this.mats.push(mm); return mm; };
+    const std = (c: number, r: number, m: number, e = 0, ei = 0) => { const mm = ghostMat || new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, emissive: e, emissiveIntensity: ei }); if (!ghostMat) { this.mats.push(mm); rimify(mm as THREE.MeshStandardMaterial); } return mm; };
     const armor = std(style.armor, 0.36, style.metal ?? 0.45), suit = std(style.suit, 0.55, 0.3), trim = std(style.trim, 0.28, 0.85);
     const gold = std(0xc9a24a, 0.3, 0.9), porcelain = std(0xf1f3f6, 0.22, 0.1), hat = std(0x2b3342, 0.6, 0.25), goldDark = std(0x8a6d2a, 0.3, 0.9);
     const molten = std(0x3a0e04, 0.5, 0.3, 0xff5a1a, 1.6);
@@ -133,14 +137,17 @@ export class Fighter {
     if (!ghostMat) { this.scarf.push(new Scarf(scene, style.scarf, -0.05, 0.6, -0.12, 0.042, 0.12), new Scarf(scene, style.scarf, 0.05, 0.6, -0.12, 0.042, 0.12));
       if (style.extra === 'ribbons') this.scarf.push(new Scarf(scene, 0xcdeeff, -0.22, 0.46, -0.08, 0.02, 0.5, 12), new Scarf(scene, 0xcdeeff, 0.22, 0.46, -0.08, 0.02, 0.5, 12));
       if (style.extra === 'cloak') for (let k = 0; k < 5; k++) this.scarf.push(new Scarf(scene, 0x221a33, -0.16 + k * 0.08, 0.56, -0.13, 0.05, 0.08, 10 - (k % 2) * 2));
-      this.trail = new Trail(scene, style.accent); }
+      this.trail = new Trail(scene, style.trail ?? style.accent); }
+    if (this.hover && !ghostMat) { const rm = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffe6a8).multiplyScalar(2), transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }); this.mats.push(rm);
+      this.hoverRing = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.5, 48), rm); this.hoverRing.rotation.x = -Math.PI / 2; this.root.add(this.hoverRing);
+      const r2 = new THREE.Mesh(new THREE.RingGeometry(0.58, 0.6, 48), rm); r2.rotation.x = -Math.PI / 2; this.hoverRing.add(r2); r2.rotation.x = 0; }
   }
   dispose(scene: THREE.Scene) { scene.remove(this.root); this.mats.forEach(m => m.dispose()); this.edgeMat.dispose(); this.visorMat.dispose(); this.scarf.forEach(s => s.dispose(scene)); this.trail?.dispose(scene); }
   side(d: Dir) { return d === 'L' ? this.mirror : -this.mirror; }
   update(dt: number) {
     const k = 1 - Math.exp(-this.rate * dt); const P = this.P, T = this.T;
     P.hand.lerp(T.hand, k); P.dir.lerp(T.dir, k).normalize(); P.crouch += (T.crouch - P.crouch) * k; P.lean += (T.lean - P.lean) * k; P.twist += (T.twist - P.twist) * k;
-    this.breath += dt; if (this.crownRing) this.crownRing.rotation.y += dt * 1.6; if (this.halo) { this.halo.rotation.z += dt * (0.5 + 3.5 * this.haloBoost); this.haloMat!.opacity = 0.45 + 0.55 * this.haloBoost; } if (this.hover) this.root.position.y = this.hover + Math.sin(this.breath * 1.7) * 0.035; this.apply();
+    this.breath += dt; if (this.crownRing) this.crownRing.rotation.y += dt * 1.6; if (this.halo) { this.halo.rotation.z += dt * (0.5 + 3.5 * this.haloBoost); this.haloMat!.opacity = 0.45 + 0.55 * this.haloBoost; } if (this.hover) { this.root.position.y = this.hover + Math.sin(this.breath * 1.7) * 0.035; if (this.hoverRing) { this.hoverRing.position.y = (0.03 - this.root.position.y) / this.root.scale.y; this.hoverRing.rotation.z += dt * 1.2; } } this.apply();
     this.root.updateMatrixWorld(true); this.updateTip();
     if (!this.ghost) { for (const s of this.scarf) s.update(dt, this); this.trail!.update(this.tip, this.base, dt); }
   }
@@ -191,7 +198,7 @@ class Scarf {
     this.ax = ax; this.ay = ay; this.az = az; this.wd = wd; this.n = n; this.wind = emi >= 0.9 ? 0.12 : 1; for (let i = 0; i < this.n; i++) { this.pts.push(new THREE.Vector3()); this.prev.push(new THREE.Vector3()); }
     const g = new THREE.BufferGeometry(); this.pos = new Float32Array(this.n * 2 * 3); g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
     const idx: number[] = []; for (let i = 0; i < this.n - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(idx);
-    this.mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, roughness: 0.6, side: THREE.DoubleSide, emissive: color, emissiveIntensity: emi })); this.mesh.frustumCulled = false; this.mesh.castShadow = true; scene.add(this.mesh);
+    this.mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, roughness: 0.6, side: THREE.DoubleSide, emissive: color, emissiveIntensity: emi })); rimify(this.mesh.material as THREE.MeshStandardMaterial); this.mesh.frustumCulled = false; this.mesh.castShadow = true; scene.add(this.mesh);
   }
   dispose(scene: THREE.Scene) { scene.remove(this.mesh); this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); }
   private _v = new THREE.Vector3(); private _r = new THREE.Vector3();
@@ -222,7 +229,7 @@ class Trail {
     const idx: number[] = []; for (let i = 0; i < this.n - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(idx);
     this.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uC: { value: new THREE.Color(color) }, uE: { value: 0 } },
       vertexShader: `attribute float aA; varying float vA; varying float vS; void main(){ vA = aA; vS = mod(float(gl_VertexID),2.0); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0);} `,
-      fragmentShader: `uniform vec3 uC; uniform float uE; varying float vA; varying float vS; void main(){ float a = pow(vA,2.2)*uE*(0.12+0.88*vS)*0.75; gl_FragColor = vec4(mix(uC*2.5, vec3(2.4), pow(vA,4.0)*vS*0.6), a); }` });
+      fragmentShader: `uniform vec3 uC; uniform float uE; varying float vA; varying float vS; void main(){ float a = pow(vA,2.2)*uE*(0.18+0.82*vS)*1.15; gl_FragColor = vec4(mix(uC*3.2, vec3(3.0), pow(vA,4.0)*vS*0.6), a); }` });
     this.mesh = new THREE.Mesh(g, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 8; scene.add(this.mesh);
   }
   dispose(scene: THREE.Scene) { scene.remove(this.mesh); this.mesh.geometry.dispose(); this.mat.dispose(); }
@@ -230,7 +237,7 @@ class Trail {
     if (!this.inited) { this.inited = true; this.reset(tip, base); }
     const sp = tip.distanceTo(this.last) / Math.max(dt, 1e-4); this.last.copy(tip);
     this.energy += ((sp > 4 ? 1 : 0) - this.energy) * (1 - Math.exp(-(sp > 4 ? 30 : 6) * dt)); this.mat.uniforms.uE.value = this.energy;
-    this.pos.copyWithin(6, 0, (this.n - 1) * 6); const bx = base.x + (tip.x - base.x) * 0.72, by = base.y + (tip.y - base.y) * 0.72, bz = base.z + (tip.z - base.z) * 0.72; this.pos[0] = bx; this.pos[1] = by; this.pos[2] = bz; this.pos[3] = tip.x; this.pos[4] = tip.y; this.pos[5] = tip.z;
+    this.pos.copyWithin(6, 0, (this.n - 1) * 6); const bx = base.x + (tip.x - base.x) * 0.56, by = base.y + (tip.y - base.y) * 0.56, bz = base.z + (tip.z - base.z) * 0.56; this.pos[0] = bx; this.pos[1] = by; this.pos[2] = bz; this.pos[3] = tip.x; this.pos[4] = tip.y; this.pos[5] = tip.z;
     (this.mesh.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true;
   }
   reset(tip: THREE.Vector3, base: THREE.Vector3) { for (let i = 0; i < this.n; i++) { this.pos.set([base.x, base.y, base.z, tip.x, tip.y, tip.z], i * 6); } this.last.copy(tip); }
