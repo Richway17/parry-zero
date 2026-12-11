@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.opengame/
+screenshots/
+*.mp4
+limits.html
+rules-for-agents.md
+runtimes.md
+sdk.md
+sdkguide.md
+pt.mjs
+roster.mjs
+shoot*.mjs
