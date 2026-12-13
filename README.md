@@ -1,5 +1,7 @@
 # PARRY // ZERO
 
+**Judges:** start with [JUDGES.md](JUDGES.md), and run `npm ci && npm run verify` for a local check.
+
 A 3D rooftop samurai parry duel in the rain, built with Three.js, TypeScript, and Vite for **OpenGame Game Jam #1 (Fighting Track)**.
 
 **Play live in browser:** https://opengame.io/g/hrmhgi2mbw
