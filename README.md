@@ -4,6 +4,15 @@ A 3D rooftop samurai parry duel in the rain, built with Three.js, TypeScript, an
 
 **Play live in browser:** https://opengame.io/g/hrmhgi2mbw
 
+## What's new in v2
+
+- **Five backlit boss arenas**: KAZE's bamboo bridge at golden sunset, KAGE's cherry-blossom twilight shrine, AKAI's molten obsidian forge, SHIRO's moonlit mirror temple and ZERO's eclipse citadel.
+- **Rim-lit fighters**: dark armor edged in the arena's light, plus glowing blade ribbons in each boss's color.
+- **Blade Arts**: after each win you choose 1 of 2 upgrades (Phantom Riposte, Iron Posture, Lightning Dash or Bloodlust Edge).
+- **Parry Streak**: chaining perfect parries raises your posture damage and your rank.
+- **Duel score**: taiko and koto in the D Hirajoshi scale, with a shakuhachi pad. The key changes for each boss, and the tempo rises in ZERO's second phase.
+- **Impact**: heavier clashes, finisher shockwaves and a bass drop on the Zero-Slash.
+
 ## Gameplay
 - Match your blade stance (**High**, **Left**, or **Right**) to incoming telegraphed strikes and parry at the exact moment of impact.
 - **Perfect parries** stagger bosses for lethal ripostes; **crimson sweeps** must be dashed through; breaking a boss's posture unlocks the **Zero-Slash** finisher.

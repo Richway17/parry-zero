@@ -1,90 +1,21 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<link rel="icon" href="data:," />
-<title>PARRY // ZERO</title>
-<link rel="stylesheet" href="./src/style.css" />
-</head>
-<body>
-<div id="app">
-  <canvas id="gl"></canvas>
-  <div id="vignette"></div>
-  <div id="flash"></div>
-  <div id="slashfx"></div>
-
-  <!-- TITLE -->
-  <section id="title" class="screen show">
-    <div class="brand">
-      <div class="kicker">A ONE-BLADE DUEL</div>
-      <h1>PARRY <span class="sl">//</span> ZERO</h1>
-      <p class="tag">Read the blade. Meet it perfectly. Break their guard.</p>
-      <div class="menu">
-        <button class="btn primary" id="btnStart">START DUEL <kbd>ENTER</kbd></button>
-        <button class="btn" id="btnRoster">DUELISTS</button>
-        <button class="btn" id="btnEndless">ENDLESS MASTERY</button>
-      </div>
-      <div class="ctrls"><b>MOUSE</b> STANCE <i>·</i> <b>RMB</b> PARRY <i>·</i> <b>LMB</b> SLASH <i>·</i> <b>SPACE</b> DASH</div>
-    </div>
-    <div class="credit">A GAME BY <b>RICHWAY</b></div>
-  </section>
-
-  <!-- LINEUP -->
-  <section id="lineup" class="screen"><div class="lhead">THE FIVE DUELISTS</div><div class="lnames"><span style="--c:#E0F2FE">KAZE<em>THE WIND</em></span><span style="--c:#A78BFA">KAGE<em>THE SHADOW</em></span><span style="--c:#FF6A2A">AKAI<em>THE FURNACE</em></span><span style="--c:#FFF4D6">SHIRO<em>THE MIRROR</em></span><span style="--c:#FF3B5C">ZERO<em>THE SOVEREIGN</em></span></div></section>
-
-  <!-- PAUSE -->
-  <section id="pause" class="screen"><div class="rcard pcard"><div class="rk">PAUSED</div><div class="pbtns"><button class="btn primary" id="btnResume">RESUME <kbd>ESC</kbd></button><button class="btn" id="btnPRestart">RESTART DUEL</button><button class="btn" id="btnPMenu">MAIN MENU</button></div></div></section>
-
-  <!-- ROSTER -->
-  <section id="roster" class="screen">
-    <div class="panelwrap">
-      <div class="rhead"><h2>THE FIVE DUELISTS</h2><div class="sub">Defeat all five. Every duel is ranked S · A · B · C.</div></div>
-      <div id="cards" class="cards"></div>
-      <div class="rfoot">
-        <button class="btn" id="btnBack">BACK <kbd>ESC</kbd></button>
-        <div class="best" id="bestEndless"></div>
-        <button class="btn primary" id="btnFight">FIGHT <kbd>ENTER</kbd></button>
-      </div>
-    </div>
-  </section>
-
-  <!-- HUD -->
-  <section id="hud" class="screen">
-    <div class="boss">
-      <div class="bname"><span id="bName">KAZE</span><em id="bTitle">THE WIND</em><span id="bLives"></span></div>
-      <div class="bar vit"><i id="bVit"></i></div>
-      <div class="posture"><div class="pl"><i id="bPosL"></i></div><div class="pr"><i id="bPosR"></i></div></div>
-    </div>
-    <div class="player">
-      <div class="plabel">YOU <span id="modeTag"></span></div>
-      <div class="bar hp"><i id="pHp"></i></div>
-      <div class="bar pos"><i id="pPos"></i></div>
-    </div>
-    <div class="combo" id="combo"><b id="comboN">0</b><span>PERFECT CHAIN</span></div>
-    <div class="timer" id="timer">0:00</div>
-    <div id="callout"></div>
-    <div id="hint" class="hint"><b>MOUSE</b> STANCE <i>·</i> <b>RMB</b> PARRY <i>·</i> <b>LMB</b> SLASH <i>·</i> <b>SPACE</b> DASH</div>
-    <div id="cursor"></div>
-  </section>
-
-  <!-- RESULT -->
-  <section id="result" class="screen">
-    <div class="rcard">
-      <div class="rk" id="rKicker">DUEL WON</div>
-      <div class="rgrade" id="rGrade">S</div>
-      <div class="rname" id="rName">KAZE · THE WIND</div>
-      <div class="rstats" id="rStats"></div>
-      <div class="rbtns">
-        <button class="btn" id="btnMenu">MENU</button>
-        <button class="btn" id="btnRetry">RETRY <kbd>R</kbd></button>
-        <button class="btn primary" id="btnNext">NEXT DUELIST <kbd>ENTER</kbd></button>
-      </div>
-    </div>
-  </section>
-
-  <button id="mute" title="Mute (M)">SOUND ON</button>
-</div>
-<script type="module" src="./src/main.ts"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>PARRY // ZERO</title>
+    <meta name="description" content="A stylized third-person sword and parry arena fighter." />
+    <meta name="theme-color" content="#102027" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,700;1,800&family=Outfit:wght@400;500;600;700&display=swap"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>
