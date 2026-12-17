@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --port 4173 --strictPort"
+    "preview": "vite preview --port 4173 --strictPort",
+    "verify": "node scripts/verify.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.510.0",
